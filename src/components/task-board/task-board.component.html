@@ -1,0 +1,227 @@
+<div class="task-board-container">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <h1 class="title">TaskMark</h1>
+      <button class="btn-primary" (click)="openCreateModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        New Task
+      </button>
+    </div>
+  </header>
+
+  <!-- Backlog Section -->
+  <section class="backlog-section">
+    <h2 class="section-title">Backlog ({{ allTasks.length }} tasks)</h2>
+    <div class="backlog-grid">
+      <div *ngFor="let task of allTasks" class="backlog-card" [style.border-left-color]="task.categoryColor">
+        <div class="card-header">
+          <span class="category-badge" [style.background-color]="task.categoryColor">
+            {{ task.category }}
+          </span>
+          <span class="status-badge" [class.status-pending]="task.status === 0" 
+                [class.status-progress]="task.status === 1" 
+                [class.status-done]="task.status === 2">
+            {{ task.status === 0 ? 'Pending' : task.status === 1 ? 'In Progress' : 'Done' }}
+          </span>
+        </div>
+        <h3 class="task-title">{{ task.title }}</h3>
+        <div class="task-meta">
+          <span class="assigned-user">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            {{ task.assignedUser }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kanban Board -->
+  <section class="kanban-section">
+    <h2 class="section-title">Board</h2>
+    <div class="kanban-board">
+      <!-- Pending Column -->
+      <div class="kanban-column">
+        <div class="column-header pending">
+          <h3>Pending</h3>
+          <span class="count">{{ pendingTasks.length }}</span>
+        </div>
+        <div 
+          class="task-list"
+          cdkDropList
+          #pendingList="cdkDropList"
+          [cdkDropListData]="pendingTasks"
+          [cdkDropListConnectedTo]="[progressList, doneList]"
+          (cdkDropListDropped)="drop($event, 0)">
+          <div *ngFor="let task of pendingTasks" 
+               class="task-card" 
+               cdkDrag
+               [style.border-left-color]="task.categoryColor">
+            <div class="card-content">
+              <div class="card-header">
+                <span class="category-badge" [style.background-color]="task.categoryColor">
+                  {{ task.category }}
+                </span>
+                <button class="btn-delete" (click)="deleteTask(task)">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+              <h4 class="card-title">{{ task.title }}</h4>
+              <div class="card-footer">
+                <span class="assigned-user">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  {{ task.assignedUser }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- In Progress Column -->
+      <div class="kanban-column">
+        <div class="column-header progress">
+          <h3>In Progress</h3>
+          <span class="count">{{ inProgressTasks.length }}</span>
+        </div>
+        <div 
+          class="task-list"
+          cdkDropList
+          #progressList="cdkDropList"
+          [cdkDropListData]="inProgressTasks"
+          [cdkDropListConnectedTo]="[pendingList, doneList]"
+          (cdkDropListDropped)="drop($event, 1)">
+          <div *ngFor="let task of inProgressTasks" 
+               class="task-card" 
+               cdkDrag
+               [style.border-left-color]="task.categoryColor">
+            <div class="card-content">
+              <div class="card-header">
+                <span class="category-badge" [style.background-color]="task.categoryColor">
+                  {{ task.category }}
+                </span>
+                <button class="btn-delete" (click)="deleteTask(task)">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+              <h4 class="card-title">{{ task.title }}</h4>
+              <div class="card-footer">
+                <span class="assigned-user">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  {{ task.assignedUser }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Done Column -->
+      <div class="kanban-column">
+        <div class="column-header done">
+          <h3>Done</h3>
+          <span class="count">{{ doneTasks.length }}</span>
+        </div>
+        <div 
+          class="task-list"
+          cdkDropList
+          #doneList="cdkDropList"
+          [cdkDropListData]="doneTasks"
+          [cdkDropListConnectedTo]="[pendingList, progressList]"
+          (cdkDropListDropped)="drop($event, 2)">
+          <div *ngFor="let task of doneTasks" 
+               class="task-card" 
+               cdkDrag
+               [style.border-left-color]="task.categoryColor">
+            <div class="card-content">
+              <div class="card-header">
+                <span class="category-badge" [style.background-color]="task.categoryColor">
+                  {{ task.category }}
+                </span>
+                <button class="btn-delete" (click)="deleteTask(task)">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+              <h4 class="card-title">{{ task.title }}</h4>
+              <div class="card-footer">
+                <span class="assigned-user">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  {{ task.assignedUser }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Create Task Modal -->
+<div class="modal-overlay" *ngIf="showCreateModal" (click)="closeCreateModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Create New Task</h2>
+      <button class="btn-close" (click)="closeCreateModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" [(ngModel)]="newTask.title" placeholder="Enter task title" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Assigned User</label>
+        <input type="text" [(ngModel)]="newTask.assignedUser" placeholder="Enter user name" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <div class="category-grid">
+          <button 
+            *ngFor="let category of predefinedCategories"
+            class="category-option"
+            [class.selected]="newTask.category === category.name"
+            [style.border-color]="category.color"
+            (click)="selectCategory(category)">
+            <div class="color-indicator" [style.background-color]="category.color"></div>
+            <span>{{ category.name }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeCreateModal()">Cancel</button>
+      <button class="btn-primary" (click)="createTask()" [disabled]="!newTask.title || !newTask.assignedUser || !newTask.category">
+        Create Task
+      </button>
+    </div>
+  </div>
+</div>
