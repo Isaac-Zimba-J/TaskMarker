@@ -1,0 +1,45 @@
+<h2 mat-dialog-title>
+  <mat-icon>add_task</mat-icon>
+  Create New Task
+</h2>
+
+<mat-dialog-content>
+  <div class="dialog-form">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Task Title</mat-label>
+      <input matInput [(ngModel)]="newTask.title" placeholder="Enter task title" required>
+      <mat-icon matPrefix>title</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Assigned User</mat-label>
+      <input matInput [(ngModel)]="newTask.assignedUser" placeholder="Enter user name" required>
+      <mat-icon matPrefix>person</mat-icon>
+    </mat-form-field>
+
+    <div class="category-section">
+      <label class="category-label">Select Category</label>
+      <div class="category-grid">
+        <mat-chip-option
+          *ngFor="let category of predefinedCategories"
+          [selected]="newTask.category === category.name"
+          [style.--category-color]="category.color"
+          (click)="selectCategory(category)"
+          class="category-chip-option">
+          <div class="chip-content">
+            <div class="color-dot" [style.background-color]="category.color"></div>
+            <span>{{ category.name }}</span>
+          </div>
+        </mat-chip-option>
+      </div>
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Cancel</button>
+  <button mat-raised-button color="primary" (click)="onSubmit()" [disabled]="!isValid()">
+    <mat-icon>check</mat-icon>
+    Create Task
+  </button>
+</mat-dialog-actions>
